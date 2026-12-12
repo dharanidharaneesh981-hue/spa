@@ -766,7 +766,30 @@ function deleteCustomer(id) {
   sendToSheet({ action: "delete", id: id });
   renderRecords();
 }
+async function loadFromSheet() {
+  try {
+    const res = await fetch(SHEET_URL);
+    const data = await res.json();
 
+    if (data.ok && data.customers.length > 0) {
+      customers = data.customers.map(c => ({
+        ...c,
+        id: String(c.id),
+        phone: String(c.phone),
+        totalAmount: Number(c.totalAmount) || 0,
+        advance: Number(c.advance) || 0,
+        balance: Number(c.balance) || 0
+      }));
+
+      localStorage.setItem("sundariCustomers", JSON.stringify(customers));
+      renderRecords();
+    }
+  } catch (e) {
+    console.log("Sheet load failed", e);
+  }
+}
+
+loadFromSheet();
 renderRecords();
 </script>
 <div id="loadingScreen">
