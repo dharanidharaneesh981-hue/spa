@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Records</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial;
+  background: #fff4f7;
+  margin: 0;
+  padding: 20px;
+}
+
+header {
+  background: linear-gradient(135deg,#d63384,#8e44ad);
+  color: white;
+  text-align: center;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+button {
+  border: 0;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.back {
+  background: #8e44ad;
+  color: white;
+  margin: 15px 0;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin: 15px 0;
+}
+
+.table-container {
+  overflow-x: auto;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #0002;
+}
+
+table {
+  width: 100%;
+  min-width: 1050px;
+  border-collapse: collapse;
+  text-align: center;
+}
+
+th {
+  background: #d63384;
+  color: white;
+  padding: 15px 10px;
+}
+
+td {
+  padding: 14px 10px;
+  border-bottom: 1px solid #eee;
+}
+
+tr.customer-row {
+  cursor: pointer;
+}
+
+tr.customer-row:hover {
+  background: #fff0f6;
+}
+
+.edit {
+  background: #2878c7;
+  color: white;
+  margin: 3px;
+}
+
+.delete {
+  background: #d32f2f;
+  color: white;
+  margin: 3px;
+}
+
+.status {
+  padding: 5px 9px;
+  border-radius: 15px;
+  background: #fff0d5;
+  color: #a05a00;
+}
+
+.delivered {
+  background: #d9f5df;
+  color: green;
+}
+
+#details {
+  display: none;
+  background: white;
+  padding: 20px;
+  margin-top: 20px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #0002;
+}
+
+.detail {
+  padding: 9px 0;
+  border-bottom: 1px solid #eee;
+  overflow-wrap: anywhere;
+}
+
+.close {
+  background: #8e44ad;
+  color: white;
+  margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>📋 Customer Records</h2>
+  <p>Sundhari Beauty Parlour & Tailor</p>
+</header>
+
+<button class="back" onclick="location.href='index.html'">
+← Back to Home
+</button>
+
+<input id="search"
+placeholder="Search name, phone or village...">
+
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Phone</th>
+<th>Village</th>
+<th>Dress</th>
+<th>Balance</th>
+<th>Return Date</th>
+<th>Delivery</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="records"></tbody>
+</table>
+</div>
+
+<div id="details">
+<h2>👤 Customer Full Details</h2>
+<div id="fullDetails"></div>
+<button class="close" onclick="closeDetails()">Close</button>
+</div>
+
+<script>
+
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbxl808bNvPidC_KoFZSnUbDHqRQwwYBG0CfuZVyM1cgzYuQe6D3EkdSC9f7jSbaWuKo/exec";
+
+function sendToSheet(payload) {
+  fetch(SHEET_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify(payload)
+  }).catch(err => console.log("Sheet sync failed", err));
+}
+
+let customers = JSON.parse(
+localStorage.getItem("sundariCustomers") || "[]"
+);
+
+function safe(value) {
+return String(value ?? "").replace(/[&<>"']/g, ch => ({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[ch]));
+}
+
+function showRecords() {
+
+const query = document.getElementById("search").value.toLowerCase().trim();
+
+const area = document.getElementById("records");
+
+area.innerHTML = "";
+
+customers = JSON.parse(
+localStorage.getItem("sundariCustomers") || "[]"
+);
+
+const filtered = customers.filter(c =>
+[
+c.name,
+c.phone,
+c.village,
+c.dressType
+].some(v =>
+String(v || "").toLowerCase().includes(query)
+)
+);
+
+if (!filtered.length) {
+area.innerHTML =
+'<tr><td colspan="8">No customer records found.</td></tr>';
+return;
+}
+
+filtered.forEach(c => {
+
+const row = document.createElement("tr");
+row.className = "customer-row";
+
+row.innerHTML = `
+<td>${safe(c.name)}</td>
+<td>${safe(c.phone)}</td>
+<td>${safe(c.village)}</td>
+<td>${safe(c.dressType)}</td>
+<td>₹${safe(c.balance)}</td>
+<td>${safe(c.expectedDate)}</td>
+<td>
+<span class="status ${String(c.dressStatus || "").toLowerCase().includes("deliver") ? "delivered" : ""}">
+${safe(c.dressStatus || "Pending")}
+</span>
+</td>
+<td>
+<button class="edit">Edit</button>
+<button class="delete">Delete</button>
+</td>
+`;
+
+row.addEventListener("dblclick", () => {
+openDetails(c);
+});
+
+row.querySelector(".edit").addEventListener("click", e => {
+e.stopPropagation();
+location.href = "index.html?edit=" +
+encodeURIComponent(c.id);
+});
+
+row.querySelector(".delete").addEventListener("click", e => {
+e.stopPropagation();
+
+if (confirm("Delete this customer?")) {
+customers = customers.filter(item => item.id !== c.id);
+
+localStorage.setItem(
+"sundariCustomers",
+JSON.stringify(customers)
+);
+
+sendToSheet({ action: "delete", id: c.id });
+
+showRecords();
+}
+});
+
+area.appendChild(row);
+
+});
+
+}
+
+function openDetails(c) {
+
+const fields = {
+"Name": c.name,
+"Phone": c.phone,
+"Village": c.village,
+"Address": c.address,
+"Visit Date": c.visitDate,
+"Service": c.service,
+"Dress": c.dressType,
+"Received Date": c.receivedDate,
+"Expected / Return Date": c.expectedDate,
+"Delivered Date": c.deliveryDate,
+"Total Amount": "₹" + (c.totalAmount ?? ""),
+"Advance": "₹" + (c.advance ?? ""),
+"Balance": "₹" + (c.balance ?? ""),
+"Payment Status": c.paymentStatus,
+"Delivery Status": c.dressStatus,
+"Measurements": c.measurements,
+"Notes": c.notes
+};
+
+let html = "";
+
+for (const [label, value] of Object.entries(fields)) {
+html += `
+<div class="detail">
+<strong>${safe(label)}:</strong> ${safe(value)}
+</div>
+`;
+}
+
+document.getElementById("fullDetails").innerHTML = html;
+
+document.getElementById("details").style.display = "block";
+
+document.getElementById("details").scrollIntoView({
+behavior: "smooth"
+});
+
+}
+
+function closeDetails() {
+document.getElementById("details").style.display = "none";
+}
+
+document.getElementById("search").addEventListener(
+"input", showRecords
+);
+
+showRecords();
+
+</script>
+
+</body>
+</html>
