@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,16 +18,7 @@ body {
     color: #4b2635;
 }
 
-.bill {
-    max-width: 800px;
-    margin: auto;
-    padding: 30px;
-    background: white;
-    border: 2px solid #d5ad65;
-    border-radius: 12px;
-    box-shadow: 0 5px 20px #d9b8c2;
-}
-.b.back-btn {
+.back-btn {
     position: fixed;
     top: 10px;
     left: 10px;
@@ -41,6 +31,42 @@ body {
     font-size: 14px;
     cursor: pointer;
     box-shadow: 0 2px 8px #0003;
+}
+
+.print-count {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 1000;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: white;
+    color: #a34266;
+    border: 1px solid #d5ad65;
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 2px 8px #0003;
+}
+
+.print-count span {
+    display: inline-block;
+    min-width: 22px;
+    margin-left: 4px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: #a34266;
+    color: white;
+    text-align: center;
+}
+
+.bill {
+    max-width: 800px;
+    margin: auto;
+    padding: 30px;
+    background: white;
+    border: 2px solid #d5ad65;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px #d9b8c2;
 }
 
 /* HEADER */
@@ -89,13 +115,6 @@ body {
 .shop-title p {
     margin: 8px 0 0;
     font-size: 14px;
-}
-
-.bill-title {
-    text-align: center;
-    color: #a34266;
-    margin: 20px 0;
-    letter-spacing: 2px;
 }
 
 /* CUSTOMER DETAILS */
@@ -163,6 +182,49 @@ td:first-child input {
     text-align: left;
 }
 
+/* number box up/down arrows hide */
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type=number] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+td input.itemTotal {
+    font-weight: bold;
+    color: #a34266;
+}
+
+/* QTY  - / + */
+
+.qty-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.qty-wrap input {
+    width: 40px;
+}
+
+.qbtn {
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: 50%;
+    background: #f8dce5;
+    color: #923d5e;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+}
+
 .remove-btn {
     background: #f8dce5;
     color: #923d5e;
@@ -212,6 +274,7 @@ td:first-child input {
     display: none;
     margin-top: 15px;
     gap: 15px;
+    flex-wrap: wrap;
 }
 
 .split-payment input {
@@ -219,6 +282,28 @@ td:first-child input {
     padding: 8px;
     border: 1px solid #d5ad65;
     border-radius: 5px;
+}
+
+/* QR */
+
+.qr-box {
+    display: none;
+    text-align: center;
+    margin-top: 18px;
+}
+
+.qr-box #qrcode {
+    display: inline-block;
+    padding: 8px;
+    background: white;
+    border: 1px solid #d5ad65;
+    border-radius: 8px;
+}
+
+.qr-box p {
+    margin: 8px 0 0;
+    font-weight: bold;
+    color: #a34266;
 }
 
 /* FOOTER */
@@ -252,6 +337,23 @@ td:first-child input {
         padding: 50px 8px 8px;
     }
 
+    .print-count {
+        top: 10px;
+        right: 8px;
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .print-count span {
+        min-width: 18px;
+        padding: 1px 6px;
+    }
+
+    .back-btn {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
     .bill {
         padding: 15px;
     }
@@ -280,8 +382,22 @@ td:first-child input {
     }
 
     th, td {
-        padding: 8px 4px;
+        padding: 8px 3px;
         font-size: 12px;
+    }
+
+    td input {
+        font-size: 12px;
+    }
+
+    .qbtn {
+        width: 22px;
+        height: 22px;
+        font-size: 14px;
+    }
+
+    .qty-wrap input {
+        width: 26px;
     }
 }
 
@@ -351,6 +467,34 @@ td:first-child input {
         border: 1px solid #d5ad65;
     }
 
+    .qr-box {
+        margin-top: 4px;
+    }
+
+    .qr-box #qrcode {
+        padding: 2px;
+    }
+
+    #qrcode img,
+    #qrcode canvas {
+        width: 55px !important;
+        height: 55px !important;
+    }
+
+    .qr-box p {
+        font-size: 7px;
+        margin: 2px 0 0;
+    }
+
+    th.action,
+    td.action {
+        display: none !important;
+    }
+
+    .print-count {
+        display: none !important;
+    }
+
     button,
     .no-print {
         display: none !important;
@@ -360,13 +504,15 @@ td:first-child input {
 </head>
 
 <body>
-    <body>
 
-        <button class="back-btn" onclick="window.location.href='dashboard.html'">
-            ← Back
-        </button>
-        
-        <div class="bill">
+<button class="back-btn" onclick="window.location.href='index.html'">
+    ← Back
+</button>
+
+<div class="print-count">
+    🖨️ Today's Bills: <span id="printCount">0</span>
+</div>
+
 <div class="bill">
 
     <div class="header">
@@ -419,27 +565,14 @@ td:first-child input {
             </tr>
         </thead>
 
-        
-<tbody id="billBody">
+        <tbody id="billBody"></tbody>
 
-  <tr>
-      <td><input type="text" placeholder="Description"></td>
-      <td><input type="number" placeholder="Price" min="0"></td>
-      <td><input type="number" placeholder="Qty" min="0"></td>
-      <td><input type="number" class="itemTotal" placeholder="Total" min="0" oninput="calculate()"></td>
-      <td class="action">
-          <button class="remove-btn" onclick="removeRow(this)">X</button>
-      </td>
-  </tr>
-  
-  </tbody>
-  
     </table>
 
     <button class="add-btn" onclick="addRow()">+ Add Item</button>
 
     <div class="total-section">
-        Total Amount: ₹ <span id="grandTotal">1400</span>
+        Total Amount: ₹ <span id="grandTotal">0.00</span>
     </div>
 
     <div class="payment">
@@ -475,6 +608,11 @@ td:first-child input {
 
         </div>
 
+        <div class="qr-box" id="qrBox">
+            <div id="qrcode"></div>
+            <p id="qrText"></p>
+        </div>
+
     </div>
 
     <div class="footer">
@@ -482,78 +620,224 @@ td:first-child input {
     </div>
 
     <div class="buttons">
-        <button onclick="window.print()">Print Bill</button>
+        <button onclick="printBill()">Print Bill</button>
     </div>
 
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
 <script>
+
+// ====== UNGA UPI ID INGA PODUNGA ======
+const UPI_ID = "gssundari02942-3@okicici";
+const SHOP_NAME = "Sundari Beauty Parlour";
 
 // SET TODAY DATE
 document.getElementById("billDate").value =
     new Date().toISOString().split("T")[0];
 
-// CALCULATE TOTAL
-
-function calculate() {
-
-let totals = document.querySelectorAll(".itemTotal");
-let grandTotal = 0;
-
-totals.forEach(input => {
-    grandTotal += Number(input.value) || 0;
-});
-
-document.getElementById("grandTotal").innerText =
-    grandTotal.toFixed(2);
-}
-
+// ---------- ROWS ----------
 function addRow() {
 
-let tbody = document.getElementById("billBody");
+    const tbody = document.getElementById("billBody");
+    const row = document.createElement("tr");
 
-let row = document.createElement("tr");
+    row.innerHTML = `
+        <td><input type="text" class="desc" placeholder="Description"></td>
+        <td><input type="number" class="price" placeholder="Price" min="0"></td>
+        <td>
+            <div class="qty-wrap">
+                <button type="button" class="qbtn minus">−</button>
+                <input type="number" class="qty" value="1" min="1">
+                <button type="button" class="qbtn plus">+</button>
+            </div>
+        </td>
+        <td><input type="number" class="itemTotal" placeholder="0" readonly></td>
+        <td class="action">
+            <button type="button" class="remove-btn">X</button>
+        </td>
+    `;
 
-row.innerHTML = `
-    <td><input type="text" placeholder="Description"></td>
-    <td><input type="number" placeholder="Price" min="0"></td>
-    <td><input type="number" placeholder="Qty" min="0"></td>
-    <td><input type="number" class="itemTotal"
-        placeholder="Total" min="0" oninput="calculate()"></td>
-    <td class="action">
-        <button class="remove-btn"
-        onclick="removeRow(this)">X</button>
-    </td>
-`;
-
-tbody.appendChild(row);
-calculate();
+    tbody.appendChild(row);
+    calculate();
 }
 
 function removeRow(button) {
-button.closest("tr").remove();
-calculate();
+    const rows = document.querySelectorAll("#billBody tr");
+
+    if (rows.length === 1) {
+        // Kadaisi row-ah clear mattum pannum
+        const row = rows[0];
+        row.querySelector(".desc").value = "";
+        row.querySelector(".price").value = "";
+        row.querySelector(".qty").value = 1;
+        recalcRow(row);
+        return;
+    }
+
+    button.closest("tr").remove();
+    calculate();
 }
 
-// PAYMENT METHOD
+// ONE ROW TOTAL = PRICE x QTY
+function recalcRow(row) {
+    const price = Number(row.querySelector(".price").value) || 0;
+    const qty = Number(row.querySelector(".qty").value) || 0;
+    const total = price * qty;
+
+    row.querySelector(".itemTotal").value = total > 0 ? total : "";
+    calculate();
+}
+
+// Input & click events (price, qty, +, -, X)
+const body = document.getElementById("billBody");
+
+body.addEventListener("input", function (e) {
+    const row = e.target.closest("tr");
+    if (!row) return;
+
+    if (e.target.classList.contains("price") ||
+        e.target.classList.contains("qty")) {
+        recalcRow(row);
+    }
+});
+
+body.addEventListener("click", function (e) {
+    const row = e.target.closest("tr");
+    if (!row) return;
+
+    const qtyInput = row.querySelector(".qty");
+
+    if (e.target.classList.contains("plus")) {
+        qtyInput.value = (Number(qtyInput.value) || 0) + 1;
+        recalcRow(row);
+    }
+
+    if (e.target.classList.contains("minus")) {
+        qtyInput.value = Math.max(1, (Number(qtyInput.value) || 1) - 1);
+        recalcRow(row);
+    }
+
+    if (e.target.classList.contains("remove-btn")) {
+        removeRow(e.target);
+    }
+});
+
+// ---------- GRAND TOTAL ----------
+function calculate() {
+
+    let grandTotal = 0;
+
+    document.querySelectorAll(".itemTotal").forEach(input => {
+        grandTotal += Number(input.value) || 0;
+    });
+
+    document.getElementById("grandTotal").innerText =
+        grandTotal.toFixed(2);
+
+    updateQR();
+}
+
+// ---------- PAYMENT METHOD ----------
 document.querySelectorAll('input[name="payment"]').forEach(option => {
 
-    option.addEventListener("change", function() {
+    option.addEventListener("change", function () {
 
-        let split = document.getElementById("splitPayment");
+        const split = document.getElementById("splitPayment");
 
-        if (this.value === "Both") {
-            split.style.display = "flex";
-        } else {
-            split.style.display = "none";
-        }
+        split.style.display = this.value === "Both" ? "flex" : "none";
 
+        updateQR();
     });
 
 });
 
-// INITIAL CALCULATION
-calculate();
+document.getElementById("onlineAmount").addEventListener("input", updateQR);
+
+// ---------- UPI QR ----------
+function updateQR() {
+
+    const box = document.getElementById("qrBox");
+    const method = document.querySelector('input[name="payment"]:checked');
+
+    if (!method || method.value === "Cash") {
+        box.style.display = "none";
+        return;
+    }
+
+    let amount;
+
+    if (method.value === "Both") {
+        amount = Number(document.getElementById("onlineAmount").value) || 0;
+    } else {
+        amount = Number(document.getElementById("grandTotal").innerText) || 0;
+    }
+
+    if (amount <= 0) {
+        box.style.display = "none";
+        return;
+    }
+
+    const upiLink =
+        "upi://pay?pa=" + encodeURIComponent(UPI_ID) +
+        "&pn=" + encodeURIComponent(SHOP_NAME) +
+        "&am=" + amount.toFixed(2) +
+        "&cu=INR&tn=" + encodeURIComponent("Bill payment");
+
+    const qrDiv = document.getElementById("qrcode");
+    qrDiv.innerHTML = "";
+
+    try {
+        new QRCode(qrDiv, {
+            text: upiLink,
+            width: 120,
+            height: 120
+        });
+
+        document.getElementById("qrText").innerText =
+            "Scan & pay ₹" + amount.toFixed(2);
+
+        box.style.display = "block";
+    } catch (e) {
+        box.style.display = "none";
+        console.log("QR error", e);
+    }
+}
+
+// ---------- TODAY PRINT COUNT ----------
+function todayKey() {
+    const d = new Date();
+    return "sundariBillCount_" + d.getFullYear() + "-" +
+        String(d.getMonth() + 1).padStart(2, "0") + "-" +
+        String(d.getDate()).padStart(2, "0");
+}
+
+function getPrintCount() {
+    try {
+        return Number(localStorage.getItem(todayKey())) || 0;
+    } catch (e) {
+        return 0;
+    }
+}
+
+function showPrintCount() {
+    document.getElementById("printCount").innerText = getPrintCount();
+}
+
+// Print Bill button click pannina count +1, appuram print
+function printBill() {
+    try {
+        localStorage.setItem(todayKey(), getPrintCount() + 1);
+    } catch (e) {}
+    showPrintCount();
+    window.print();
+}
+
+showPrintCount();
+
+// START: first row
+addRow();
 
 </script>
 
