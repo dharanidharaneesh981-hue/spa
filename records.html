@@ -134,12 +134,13 @@ tr.customer-row:hover {
 </header>
 
 <button class="back" onclick="location.href='dashboard.html'">
-← Back 
+← Back to Home
 </button>
 
 <input id="search"
-<div id="filterInfo"></div>
 placeholder="Search name, phone or village...">
+
+<div id="filterInfo"></div>
 
 <div class="table-container">
 <table>
@@ -168,7 +169,7 @@ placeholder="Search name, phone or village...">
 
 <script>
 
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbxl808bNvPidC_KoFZSnUbDHqRQwwYBG0CfuZVyM1cgzYuQe6D3EkdSC9f7jSbaWuKo/exec";
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbwkS10gXmHqJG5c3WTtYf-YhY4Zf6hYFeO7PFVL3LHg6A9c8JyC3Z_IqNKrD3ZIu-IV/exec";
 
 function sendToSheet(payload) {
   fetch(SHEET_URL, {
@@ -182,6 +183,7 @@ function sendToSheet(payload) {
 let customers = JSON.parse(
 localStorage.getItem("sundariCustomers") || "[]"
 );
+
 let statusFilter = new URLSearchParams(location.search).get("status") || "";
 
 function clearFilter() {
@@ -189,6 +191,7 @@ function clearFilter() {
   history.replaceState({}, "", "records.html");
   showRecords();
 }
+
 function safe(value) {
 return String(value ?? "").replace(/[&<>"']/g, ch => ({
 "&":"&amp;",
@@ -206,6 +209,7 @@ const query = document.getElementById("search").value.toLowerCase().trim();
 const area = document.getElementById("records");
 
 area.innerHTML = "";
+
 document.getElementById("filterInfo").innerHTML = statusFilter
   ? `<p style="margin:0 0 12px;">Showing: <strong>${safe(statusFilter)}</strong>
      <button onclick="clearFilter()" style="background:#8e44ad;color:white;margin-left:8px;">Show all ✕</button></p>`
@@ -226,6 +230,7 @@ const filtered = customers.filter(c =>
     String(v || "").toLowerCase().includes(query)
   )
 );
+
 if (!filtered.length) {
 area.innerHTML =
 '<tr><td colspan="8">No customer records found.</td></tr>';
@@ -259,9 +264,13 @@ row.addEventListener("dblclick", () => {
 openDetails(c);
 });
 
+row.addEventListener("click", () => {
+openDetails(c);
+});
+
 row.querySelector(".edit").addEventListener("click", e => {
 e.stopPropagation();
-location.href = "dashboard.html?edit=" +
+location.href = "index.html?edit=" +
 encodeURIComponent(c.id);
 });
 
@@ -277,30 +286,7 @@ JSON.stringify(customers)
 );
 
 sendToSheet({ action: "delete", id: c.id });
-async function loadFromSheet() {
-  try {
-    const res = await fetch(SHEET_URL);
-    const data = await res.json();
 
-    if (data.ok && data.customers.length > 0) {
-      const fresh = data.customers.map(c => ({
-        ...c,
-        id: String(c.id),
-        phone: String(c.phone),
-        totalAmount: Number(c.totalAmount) || 0,
-        advance: Number(c.advance) || 0,
-        balance: Number(c.balance) || 0
-      }));
-
-      localStorage.setItem("sundariCustomers", JSON.stringify(fresh));
-      showRecords();
-    }
-  } catch (e) {
-    console.log("Sheet load failed", e);
-  }
-}
-
-loadFromSheet();
 showRecords();
 }
 });
@@ -357,11 +343,35 @@ function closeDetails() {
 document.getElementById("details").style.display = "none";
 }
 
+async function loadFromSheet() {
+  try {
+    const res = await fetch(SHEET_URL);
+    const data = await res.json();
+
+    if (data.ok && data.customers.length > 0) {
+      const fresh = data.customers.map(c => ({
+        ...c,
+        id: String(c.id),
+        phone: String(c.phone),
+        totalAmount: Number(c.totalAmount) || 0,
+        advance: Number(c.advance) || 0,
+        balance: Number(c.balance) || 0
+      }));
+
+      localStorage.setItem("sundariCustomers", JSON.stringify(fresh));
+      showRecords();
+    }
+  } catch (e) {
+    console.log("Sheet load failed", e);
+  }
+}
+
 document.getElementById("search").addEventListener(
 "input", showRecords
 );
 
 showRecords();
+loadFromSheet();
 
 </script>
 
