@@ -28,6 +28,20 @@ body {
     border-radius: 12px;
     box-shadow: 0 5px 20px #d9b8c2;
 }
+.b.back-btn {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 1000;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    background: #a34266;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px #0003;
+}
 
 /* HEADER */
 
@@ -235,7 +249,7 @@ td:first-child input {
 
 @media(max-width: 600px) {
     body {
-        padding: 8px;
+        padding: 50px 8px 8px;
     }
 
     .bill {
@@ -346,7 +360,13 @@ td:first-child input {
 </head>
 
 <body>
+    <body>
 
+        <button class="back-btn" onclick="window.location.href='dashboard.html'">
+            ← Back
+        </button>
+        
+        <div class="bill">
 <div class="bill">
 
     <div class="header">
@@ -357,14 +377,13 @@ td:first-child input {
 
         <div class="shop-title">
             <h1>Sundari Beauty<br>Parlour & Tailor</h1>
-            <p>📞 contact : 9524271703</p>
-            <p>📌 Location : Salaipudur</p>
+            <h6>📞 contact : 9524271703</h6>
+            <h6>📌 Location : Salaipudur</h6>
         </div>
 
     </div>
 
     <div class="customer">
-
         <div class="customer-row">
             <div class="field">
                 Customer Name:
