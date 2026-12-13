@@ -144,6 +144,14 @@ header h1 {
   color: #d63384;
   margin: 5px;
 }
+.stat {
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.stat:hover {
+  transform: translateY(-3px);
+}
 
 .card {
   background: white;
@@ -405,19 +413,19 @@ button {
 <div class="container">
 
   <div class="dashboard" id="dashboard">
-    <div class="stat">
+    <div class="stat"> 
       <p>Total Customers</p>
       <h2 id="totalCount">0</h2>
     </div>
-    <div class="stat">
+    <div class="stat" onclick="openRecordsFiltered('Pending')">
       <p>Pending</p>
       <h2 id="pendingCount">0</h2>
     </div>
-    <div class="stat">
+    <div class="stat" onclick="openRecordsFiltered('Ready')">
       <p>Ready</p>
       <h2 id="readyCount">0</h2>
     </div>
-    <div class="stat">
+    <div class="stat" onclick="openRecordsFiltered('Delivered')">
       <p>Delivered</p>
       <h2 id="deliveredCount">0</h2>
     </div>
@@ -890,6 +898,28 @@ async function loadFromSheet() {
 
 loadFromSheet();
 renderRecords();
+function openRecordsFiltered(status) {
+  closeSidebar();
+  document.getElementById("loadingScreen").style.display = "flex";
+
+  setTimeout(function() {
+    window.location.href = status
+      ? "records.html?status=" + encodeURIComponent(status)
+      : "records.html";
+  }, 800);
+}
+
+[
+  ["pendingCount", "Pending"],
+  ["readyCount", "Ready"],
+  ["deliveredCount", "Delivered"]
+].forEach(function (item) {
+  const box = document.getElementById(item[0]).closest(".stat");
+  box.style.cursor = "pointer";
+  box.addEventListener("click", function () {
+    openRecordsFiltered(item[1]);
+  });
+});
 </script>
 
 <div id="loadingScreen">

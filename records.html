@@ -138,6 +138,7 @@ tr.customer-row:hover {
 </button>
 
 <input id="search"
+<div id="filterInfo"></div>
 placeholder="Search name, phone or village...">
 
 <div class="table-container">
@@ -181,7 +182,13 @@ function sendToSheet(payload) {
 let customers = JSON.parse(
 localStorage.getItem("sundariCustomers") || "[]"
 );
+let statusFilter = new URLSearchParams(location.search).get("status") || "";
 
+function clearFilter() {
+  statusFilter = "";
+  history.replaceState({}, "", "records.html");
+  showRecords();
+}
 function safe(value) {
 return String(value ?? "").replace(/[&<>"']/g, ch => ({
 "&":"&amp;",
@@ -199,22 +206,26 @@ const query = document.getElementById("search").value.toLowerCase().trim();
 const area = document.getElementById("records");
 
 area.innerHTML = "";
+document.getElementById("filterInfo").innerHTML = statusFilter
+  ? `<p style="margin:0 0 12px;">Showing: <strong>${safe(statusFilter)}</strong>
+     <button onclick="clearFilter()" style="background:#8e44ad;color:white;margin-left:8px;">Show all ✕</button></p>`
+  : "";
 
 customers = JSON.parse(
 localStorage.getItem("sundariCustomers") || "[]"
 );
 
 const filtered = customers.filter(c =>
-[
-c.name,
-c.phone,
-c.village,
-c.dressType
-].some(v =>
-String(v || "").toLowerCase().includes(query)
-)
+  (!statusFilter || String(c.dressStatus || "Pending") === statusFilter) &&
+  [
+    c.name,
+    c.phone,
+    c.village,
+    c.dressType
+  ].some(v =>
+    String(v || "").toLowerCase().includes(query)
+  )
 );
-
 if (!filtered.length) {
 area.innerHTML =
 '<tr><td colspan="8">No customer records found.</td></tr>';
