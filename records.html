@@ -124,6 +124,11 @@ input {
   margin: 15px 0;
 }
 
+#filterInfo {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
 .table-container {
   overflow-x: auto;
   background: white;
@@ -181,13 +186,42 @@ tr.customer-row:hover {
   color: green;
 }
 
+.clear-btn {
+  background: #8e44ad;
+  color: white;
+  margin-left: 8px;
+  padding: 6px 12px;
+}
+
+/* ---------- DETAILS POPUP ---------- */
 #details {
   display: none;
+  position: fixed;
+  inset: 0;
+  background: #0007;
+  z-index: 5000;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+#details.show {
+  display: flex;
+}
+
+.details-box {
   background: white;
+  border-radius: 14px;
   padding: 20px;
-  margin-top: 20px;
-  border-radius: 12px;
-  box-shadow: 0 3px 12px #0002;
+  width: 100%;
+  max-width: 520px;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.details-box h2 {
+  margin-top: 0;
+  color: #c2185b;
 }
 
 .detail {
@@ -270,8 +304,224 @@ placeholder="Search name, phone or village...">
 </table>
 </div>
 
-<div id="details">
-<h2>👤 Customer Full Details</h2>
-<div id="fullDetails"></div>
-<button class="close" onclick="closeDetails()">Close</button>
+<!-- DETAILS POPUP -->
+<div id="details" onclick="if(event.target===this)closeDetails()">
+  <div class="details-box">
+    <h2>👤 Customer Full Details</h2>
+    <div id="fullDetails"></div>
+    <button class="close" onclick="closeDetails()">Close</button>
+  </div>
 </div>
+
+<script>
+
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbwkS10gXmHqJG5c3WTtYf-YhY4Zf6hYFeO7PFVL3LHg6A9c8JyC3Z_IqNKrD3ZIu-IV/exec";
+
+function sendToSheet(payload) {
+  fetch(SHEET_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify(payload)
+  }).catch(err => console.log("Sheet sync failed", err));
+}
+
+/* ---------- SIDEBAR ---------- */
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("overlay").classList.toggle("show");
+}
+
+let customers = JSON.parse(
+  localStorage.getItem("sundariCustomers") || "[]"
+);
+
+let statusFilter = new URLSearchParams(location.search).get("status") || "";
+
+function clearFilter() {
+  statusFilter = "";
+  history.replaceState({}, "", "records.html");
+  showRecords();
+}
+
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[ch]));
+}
+
+function normStatus(value) {
+  return String(value || "Pending").trim().toLowerCase();
+}
+
+function showRecords() {
+
+  const query = document.getElementById("search").value.toLowerCase().trim();
+  const area = document.getElementById("records");
+
+  area.innerHTML = "";
+
+  try {
+    customers = JSON.parse(
+      localStorage.getItem("sundariCustomers") || "[]"
+    );
+  } catch (e) {
+    customers = [];
+  }
+
+  const filtered = customers.filter(c =>
+    (!statusFilter || normStatus(c.dressStatus) === statusFilter.trim().toLowerCase()) &&
+    [c.name, c.phone, c.village, c.dressType].some(v =>
+      String(v || "").toLowerCase().includes(query)
+    )
+  );
+
+  // Mela info line
+  document.getElementById("filterInfo").innerHTML =
+    "Showing: <strong>" + safe(statusFilter || "All customers") + "</strong> (" +
+    filtered.length + ")" +
+    (statusFilter
+      ? ' <button class="clear-btn" onclick="clearFilter()">Show all ✕</button>'
+      : "");
+
+  if (!filtered.length) {
+    area.innerHTML =
+      '<tr><td colspan="8">No customer records found.</td></tr>';
+    return;
+  }
+
+  filtered.forEach(c => {
+
+    const row = document.createElement("tr");
+    row.className = "customer-row";
+
+    const isDelivered = String(c.dressStatus || "").toLowerCase().includes("deliver");
+
+    row.innerHTML = `
+      <td>${safe(c.name)}</td>
+      <td>${safe(c.phone)}</td>
+      <td>${safe(c.village)}</td>
+      <td>${safe(c.dressType)}</td>
+      <td>₹${safe(c.balance)}</td>
+      <td>${safe(c.expectedDate)}</td>
+      <td>
+        <span class="status ${isDelivered ? "delivered" : ""}">
+          ${safe(c.dressStatus || "Pending")}
+        </span>
+      </td>
+      <td>
+        <button class="edit">Edit</button>
+        <button class="delete">Delete</button>
+      </td>
+    `;
+
+    row.addEventListener("click", () => {
+      openDetails(c);
+    });
+
+    row.querySelector(".edit").addEventListener("click", e => {
+      e.stopPropagation();
+      location.href = "index.html?edit=" + encodeURIComponent(c.id);
+    });
+
+    row.querySelector(".delete").addEventListener("click", e => {
+      e.stopPropagation();
+
+      if (confirm("Delete this customer?")) {
+        customers = customers.filter(item => String(item.id) !== String(c.id));
+
+        localStorage.setItem(
+          "sundariCustomers",
+          JSON.stringify(customers)
+        );
+
+        sendToSheet({ action: "delete", id: c.id });
+
+        showRecords();
+      }
+    });
+
+    area.appendChild(row);
+
+  });
+
+}
+
+function openDetails(c) {
+
+  const fields = {
+    "Name": c.name,
+    "Phone": c.phone,
+    "Village": c.village,
+    "Address": c.address,
+    "Visit Date": c.visitDate,
+    "Service": c.service,
+    "Dress": c.dressType,
+    "Received Date": c.receivedDate,
+    "Expected / Return Date": c.expectedDate,
+    "Delivered Date": c.deliveryDate,
+    "Total Amount": "₹" + (c.totalAmount ?? ""),
+    "Advance": "₹" + (c.advance ?? ""),
+    "Balance": "₹" + (c.balance ?? ""),
+    "Payment Status": c.paymentStatus,
+    "Delivery Status": c.dressStatus,
+    "Measurements": c.measurements,
+    "Notes": c.notes
+  };
+
+  let html = "";
+
+  for (const [label, value] of Object.entries(fields)) {
+    html += `
+      <div class="detail">
+        <strong>${safe(label)}:</strong> ${safe(value)}
+      </div>
+    `;
+  }
+
+  document.getElementById("fullDetails").innerHTML = html;
+  document.getElementById("details").classList.add("show");
+}
+
+function closeDetails() {
+  document.getElementById("details").classList.remove("show");
+}
+
+async function loadFromSheet() {
+  try {
+    const res = await fetch(SHEET_URL);
+    const data = await res.json();
+
+    if (data.ok && data.customers.length > 0) {
+      const fresh = data.customers.map(c => ({
+        ...c,
+        id: String(c.id),
+        phone: String(c.phone),
+        totalAmount: Number(c.totalAmount) || 0,
+        advance: Number(c.advance) || 0,
+        balance: Number(c.balance) || 0
+      }));
+
+      localStorage.setItem("sundariCustomers", JSON.stringify(fresh));
+      showRecords();
+    }
+  } catch (e) {
+    console.log("Sheet load failed", e);
+  }
+}
+
+document.getElementById("search").addEventListener(
+  "input", showRecords
+);
+
+showRecords();
+loadFromSheet();
+
+</script>
+
+</body>
+</html>
