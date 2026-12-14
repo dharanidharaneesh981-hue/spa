@@ -14,9 +14,93 @@ body {
   font-family: Arial;
   background: #fff4f7;
   margin: 0;
-  padding: 20px;
+  padding: 20px 20px 20px 240px;
 }
 
+/* ---------- SIDEBAR ---------- */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 220px;
+  background: linear-gradient(180deg, #d63384, #8e44ad);
+  color: white;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1000;
+  transition: transform 0.3s;
+  overflow-y: auto;
+}
+
+.side-logo {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.side-logo img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: white;
+  object-fit: contain;
+}
+
+.side-logo div {
+  font-weight: bold;
+  margin-top: 6px;
+}
+
+.sidebar a {
+  color: white;
+  text-decoration: none;
+  padding: 13px 14px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+  background: #ffffff38;
+}
+
+.sidebar a.logout {
+  margin-top: auto;
+  background: #b00045;
+  text-align: center;
+}
+
+.menu-btn {
+  display: none;
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 1100;
+  background: #c2185b;
+  color: white;
+  border: none;
+  font-size: 22px;
+  padding: 6px 13px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #0006;
+  z-index: 900;
+}
+
+.overlay.show {
+  display: block;
+}
+
+/* ---------- PAGE ---------- */
 header {
   background: linear-gradient(135deg,#d63384,#8e44ad);
   color: white;
@@ -30,12 +114,6 @@ button {
   padding: 10px 15px;
   border-radius: 8px;
   cursor: pointer;
-}
-
-.back {
-  background: #8e44ad;
-  color: white;
-  margin: 15px 0;
 }
 
 input {
@@ -123,19 +201,50 @@ tr.customer-row:hover {
   color: white;
   margin-top: 15px;
 }
+
+/* ---------- TABLET / MOBILE ---------- */
+@media(max-width: 900px) {
+  body {
+    padding: 55px 12px 12px;
+  }
+
+  .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .menu-btn {
+    display: block;
+  }
+}
 </style>
 </head>
 
 <body>
 
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="side-logo">
+    <img src="logo.png" alt="Logo">
+    <div>Sundari</div>
+  </div>
+
+  <a href="dashboard.html">📊 Dashboard</a>
+  <a class="active" href="records.html">📋 Customer Records</a>
+  <a href="bill.html">🧾 Bill</a>
+  <a class="logout" href="login.html">🚪 Logout</a>
+</aside>
+
+<button class="menu-btn" onclick="toggleSidebar()">☰</button>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
 <header>
   <h2>📋 Customer Records</h2>
   <p>Sundhari Beauty Parlour & Tailor</p>
 </header>
-
-<button class="back" onclick="location.href='dashboard.html'">
-← Back to Home
-</button>
 
 <input id="search"
 placeholder="Search name, phone or village...">
@@ -166,214 +275,3 @@ placeholder="Search name, phone or village...">
 <div id="fullDetails"></div>
 <button class="close" onclick="closeDetails()">Close</button>
 </div>
-
-<script>
-
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbwkS10gXmHqJG5c3WTtYf-YhY4Zf6hYFeO7PFVL3LHg6A9c8JyC3Z_IqNKrD3ZIu-IV/exec";
-
-function sendToSheet(payload) {
-  fetch(SHEET_URL, {
-    method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "text/plain" },
-    body: JSON.stringify(payload)
-  }).catch(err => console.log("Sheet sync failed", err));
-}
-
-let customers = JSON.parse(
-localStorage.getItem("sundariCustomers") || "[]"
-);
-
-let statusFilter = new URLSearchParams(location.search).get("status") || "";
-
-function clearFilter() {
-  statusFilter = "";
-  history.replaceState({}, "", "records.html");
-  showRecords();
-}
-
-function safe(value) {
-return String(value ?? "").replace(/[&<>"']/g, ch => ({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[ch]));
-}
-
-function showRecords() {
-
-const query = document.getElementById("search").value.toLowerCase().trim();
-
-const area = document.getElementById("records");
-
-area.innerHTML = "";
-
-document.getElementById("filterInfo").innerHTML = statusFilter
-  ? `<p style="margin:0 0 12px;">Showing: <strong>${safe(statusFilter)}</strong>
-     <button onclick="clearFilter()" style="background:#8e44ad;color:white;margin-left:8px;">Show all ✕</button></p>`
-  : "";
-
-customers = JSON.parse(
-localStorage.getItem("sundariCustomers") || "[]"
-);
-
-const filtered = customers.filter(c =>
-  (!statusFilter || String(c.dressStatus || "Pending") === statusFilter) &&
-  [
-    c.name,
-    c.phone,
-    c.village,
-    c.dressType
-  ].some(v =>
-    String(v || "").toLowerCase().includes(query)
-  )
-);
-
-if (!filtered.length) {
-area.innerHTML =
-'<tr><td colspan="8">No customer records found.</td></tr>';
-return;
-}
-
-filtered.forEach(c => {
-
-const row = document.createElement("tr");
-row.className = "customer-row";
-
-row.innerHTML = `
-<td>${safe(c.name)}</td>
-<td>${safe(c.phone)}</td>
-<td>${safe(c.village)}</td>
-<td>${safe(c.dressType)}</td>
-<td>₹${safe(c.balance)}</td>
-<td>${safe(c.expectedDate)}</td>
-<td>
-<span class="status ${String(c.dressStatus || "").toLowerCase().includes("deliver") ? "delivered" : ""}">
-${safe(c.dressStatus || "Pending")}
-</span>
-</td>
-<td>
-<button class="edit">Edit</button>
-<button class="delete">Delete</button>
-</td>
-`;
-
-row.addEventListener("dblclick", () => {
-openDetails(c);
-});
-
-row.addEventListener("click", () => {
-openDetails(c);
-});
-
-row.querySelector(".edit").addEventListener("click", e => {
-e.stopPropagation();
-location.href = "dashboard.html?edit=" +
-encodeURIComponent(c.id);
-});
-
-row.querySelector(".delete").addEventListener("click", e => {
-e.stopPropagation();
-
-if (confirm("Delete this customer?")) {
-customers = customers.filter(item => item.id !== c.id);
-
-localStorage.setItem(
-"sundariCustomers",
-JSON.stringify(customers)
-);
-
-sendToSheet({ action: "delete", id: c.id });
-
-showRecords();
-}
-});
-
-area.appendChild(row);
-
-});
-
-}
-
-function openDetails(c) {
-
-const fields = {
-"Name": c.name,
-"Phone": c.phone,
-"Village": c.village,
-"Address": c.address,
-"Visit Date": c.visitDate,
-"Service": c.service,
-"Dress": c.dressType,
-"Received Date": c.receivedDate,
-"Expected / Return Date": c.expectedDate,
-"Delivered Date": c.deliveryDate,
-"Total Amount": "₹" + (c.totalAmount ?? ""),
-"Advance": "₹" + (c.advance ?? ""),
-"Balance": "₹" + (c.balance ?? ""),
-"Payment Status": c.paymentStatus,
-"Delivery Status": c.dressStatus,
-"Measurements": c.measurements,
-"Notes": c.notes
-};
-
-let html = "";
-
-for (const [label, value] of Object.entries(fields)) {
-html += `
-<div class="detail">
-<strong>${safe(label)}:</strong> ${safe(value)}
-</div>
-`;
-}
-
-document.getElementById("fullDetails").innerHTML = html;
-
-document.getElementById("details").style.display = "block";
-
-document.getElementById("details").scrollIntoView({
-behavior: "smooth"
-});
-
-}
-
-function closeDetails() {
-document.getElementById("details").style.display = "none";
-}
-
-async function loadFromSheet() {
-  try {
-    const res = await fetch(SHEET_URL);
-    const data = await res.json();
-
-    if (data.ok && data.customers.length > 0) {
-      const fresh = data.customers.map(c => ({
-        ...c,
-        id: String(c.id),
-        phone: String(c.phone),
-        totalAmount: Number(c.totalAmount) || 0,
-        advance: Number(c.advance) || 0,
-        balance: Number(c.balance) || 0
-      }));
-
-      localStorage.setItem("sundariCustomers", JSON.stringify(fresh));
-      showRecords();
-    }
-  } catch (e) {
-    console.log("Sheet load failed", e);
-  }
-}
-
-document.getElementById("search").addEventListener(
-"input", showRecords
-);
-
-showRecords();
-loadFromSheet();
-
-</script>
-
-</body>
-</html>
