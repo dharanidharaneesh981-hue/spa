@@ -74,6 +74,32 @@ body {
     text-align: center;
 }
 
+/* ---------- SIDEBAR INCOME BOX ---------- */
+.side-income {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #ffffff2e;
+    text-align: center;
+}
+
+.side-income small {
+    display: block;
+    font-size: 12px;
+    opacity: 0.9;
+}
+
+.side-income strong {
+    display: block;
+    font-size: 22px;
+    margin: 4px 0;
+}
+
+.side-income .split {
+    font-size: 11px;
+    opacity: 0.9;
+}
+
 .menu-btn {
     display: none;
     position: fixed;
@@ -127,6 +153,26 @@ body {
     color: white;
     text-align: center;
 }
+
+/* ---------- TOAST ---------- */
+.toast {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 6000;
+    padding: 12px 20px;
+    border-radius: 10px;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 6px 18px #0004;
+    max-width: 92vw;
+    text-align: center;
+}
+
+.toast.success { background: #2e9e5b; }
+.toast.error { background: #d32f2f; }
 
 .bill {
     max-width: 800px;
@@ -375,6 +421,26 @@ td input.itemTotal {
     color: #a34266;
 }
 
+/* PAYMENT RECEIVED BUTTON */
+
+.received-btn {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    background: #2e9e5b;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.received-btn.done {
+    background: #8aa597;
+}
+
 /* FOOTER */
 
 .footer {
@@ -500,7 +566,9 @@ td input.itemTotal {
     .sidebar,
     .menu-btn,
     .overlay,
-    .print-count {
+    .print-count,
+    .toast,
+    .received-btn {
         display: none !important;
     }
 
@@ -557,22 +625,7 @@ td input.itemTotal {
     }
 
     .qr-box {
-        margin-top: 4px;
-    }
-
-    .qr-box #qrcode {
-        padding: 2px;
-    }
-
-    #qrcode img,
-    #qrcode canvas {
-        width: 55px !important;
-        height: 55px !important;
-    }
-
-    .qr-box p {
-        font-size: 7px;
-        margin: 2px 0 0;
+        display: none !important;
     }
 
     th.action,
@@ -600,6 +653,16 @@ td input.itemTotal {
     <a href="dashboard.html">📊 Dashboard</a>
     <a href="records.html">📋 Customer Records</a>
     <a class="active" href="bill.html">🧾 Bill</a>
+
+    <!-- INCOME BOX -->
+    <div class="side-income">
+        <small>💰 Today's Income</small>
+        <strong id="sideIncome">₹0</strong>
+        <div class="split">
+            Cash <span id="sideCash">₹0</span> | Online <span id="sideOnline">₹0</span>
+        </div>
+    </div>
+
     <a class="logout" href="login.html">🚪 Logout</a>
 </aside>
 
@@ -630,7 +693,7 @@ td input.itemTotal {
         <div class="customer-row">
             <div class="field">
                 Customer Name:
-                <input type="text" placeholder="Enter name">
+                <input type="text" id="custName" placeholder="Enter name">
             </div>
         </div>
 
@@ -710,6 +773,10 @@ td input.itemTotal {
             <p id="qrText"></p>
         </div>
 
+        <button class="received-btn" id="receivedBtn" onclick="recordIncome()">
+            ✔ Payment received (Add to Income)
+        </button>
+
     </div>
 
     <div class="footer">
@@ -729,6 +796,22 @@ td input.itemTotal {
 // ====== UPI ======
 const UPI_ID = "gssundari02942-3@okicici";
 const SHOP_NAME = "Sundari Beauty Parlour";
+const INCOME_KEY = "sundariIncome";
+
+let incomeRecorded = false;
+
+// ---------- TOAST ----------
+function showToast(message, type) {
+    const old = document.querySelector(".toast");
+    if (old) old.remove();
+
+    const t = document.createElement("div");
+    t.className = "toast " + (type || "success");
+    t.textContent = message;
+    document.body.appendChild(t);
+
+    setTimeout(function () { t.remove(); }, 3000);
+}
 
 // ---------- SIDEBAR ----------
 function toggleSidebar() {
@@ -736,9 +819,45 @@ function toggleSidebar() {
     document.getElementById("overlay").classList.toggle("show");
 }
 
+// ---------- SIDEBAR INCOME ----------
+function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + "-" +
+        String(d.getMonth() + 1).padStart(2, "0") + "-" +
+        String(d.getDate()).padStart(2, "0");
+}
+
+function money(n) {
+    return "₹" + (Number(n) || 0).toFixed(2).replace(/\.00$/, "");
+}
+
+function loadIncome() {
+    try {
+        return JSON.parse(localStorage.getItem(INCOME_KEY) || "[]");
+    } catch (e) {
+        return [];
+    }
+}
+
+function refreshSideIncome() {
+    const today = todayStr();
+    let total = 0, cash = 0, online = 0;
+
+    loadIncome().forEach(function (e) {
+        if (e.date === today) {
+            total += Number(e.total) || 0;
+            cash += Number(e.cash) || 0;
+            online += Number(e.online) || 0;
+        }
+    });
+
+    document.getElementById("sideIncome").textContent = money(total);
+    document.getElementById("sideCash").textContent = money(cash);
+    document.getElementById("sideOnline").textContent = money(online);
+}
+
 // SET TODAY DATE
-document.getElementById("billDate").value =
-    new Date().toISOString().split("T")[0];
+document.getElementById("billDate").value = todayStr();
 
 // ---------- ROWS ----------
 function addRow() {
@@ -839,6 +958,8 @@ function calculate() {
     document.getElementById("grandTotal").innerText =
         grandTotal.toFixed(2);
 
+    // Bill maarinaa, thirumba income add panna mudiyum
+    resetReceivedBtn();
     updateQR();
 }
 
@@ -851,12 +972,18 @@ document.querySelectorAll('input[name="payment"]').forEach(option => {
 
         split.style.display = this.value === "Both" ? "flex" : "none";
 
+        resetReceivedBtn();
         updateQR();
     });
 
 });
 
-document.getElementById("onlineAmount").addEventListener("input", updateQR);
+document.getElementById("onlineAmount").addEventListener("input", function () {
+    resetReceivedBtn();
+    updateQR();
+});
+
+document.getElementById("cashAmount").addEventListener("input", resetReceivedBtn);
 
 // ---------- UPI QR ----------
 function updateQR() {
@@ -908,12 +1035,87 @@ function updateQR() {
     }
 }
 
+// ---------- INCOME ----------
+function resetReceivedBtn() {
+    incomeRecorded = false;
+    const btn = document.getElementById("receivedBtn");
+    btn.classList.remove("done");
+    btn.textContent = "✔ Payment received (Add to Income)";
+}
+
+function recordIncome() {
+
+    if (incomeRecorded) {
+        showToast("Indha bill already Income-la serndhuduchu", "error");
+        return;
+    }
+
+    const total = Number(document.getElementById("grandTotal").innerText) || 0;
+
+    if (total <= 0) {
+        showToast("Mudhalla bill-la item add pannunga", "error");
+        return;
+    }
+
+    const method = document.querySelector('input[name="payment"]:checked');
+
+    if (!method) {
+        showToast("Payment method select pannunga", "error");
+        return;
+    }
+
+    let cash = 0;
+    let online = 0;
+
+    if (method.value === "Cash") {
+        cash = total;
+    } else if (method.value === "Online") {
+        online = total;
+    } else {
+        cash = Number(document.getElementById("cashAmount").value) || 0;
+        online = Number(document.getElementById("onlineAmount").value) || 0;
+
+        if (Math.abs(cash + online - total) > 0.01) {
+            showToast("Cash + Online = Total (₹" + total.toFixed(2) + ") aaganum", "error");
+            return;
+        }
+    }
+
+    const now = new Date();
+
+    const entry = {
+        id: Date.now().toString(),
+        date: document.getElementById("billDate").value || todayStr(),
+        time: String(now.getHours()).padStart(2, "0") + ":" +
+              String(now.getMinutes()).padStart(2, "0"),
+        name: document.getElementById("custName").value.trim() || "Walk-in",
+        cash: cash,
+        online: online,
+        total: total
+    };
+
+    try {
+        const list = loadIncome();
+        list.push(entry);
+        localStorage.setItem(INCOME_KEY, JSON.stringify(list));
+    } catch (e) {
+        showToast("Income save aagala (browser storage block)", "error");
+        return;
+    }
+
+    incomeRecorded = true;
+
+    const btn = document.getElementById("receivedBtn");
+    btn.classList.add("done");
+    btn.textContent = "✔ Added to Income";
+
+    refreshSideIncome();
+    showToast("₹" + total.toFixed(2) + " Income-la serndhuduchu!", "success");
+}
+
 // ---------- TODAY PRINT COUNT ----------
 function todayKey() {
-    const d = new Date();
-    return "sundariBillCount_" + d.getFullYear() + "-" +
-        String(d.getMonth() + 1).padStart(2, "0") + "-" +
-        String(d.getDate()).padStart(2, "0");
+    return "sundariBillCount_" + todayStr();
 }
 
 function getPrintCount() {
@@ -938,6 +1140,7 @@ function printBill() {
 }
 
 showPrintCount();
+refreshSideIncome();
 
 // START: first row
 addRow();
