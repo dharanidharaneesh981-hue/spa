@@ -12,32 +12,101 @@
 
 body {
     margin: 0;
-    padding: 20px;
+    padding: 20px 20px 20px 240px;
     font-family: Arial, sans-serif;
     background: #fff0f4;
     color: #4b2635;
 }
 
-.back-btn {
+/* ---------- SIDEBAR ---------- */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 220px;
+    background: linear-gradient(180deg, #d63384, #8e44ad);
+    color: white;
+    padding: 20px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 1000;
+    transition: transform 0.3s;
+    overflow-y: auto;
+}
+
+.side-logo {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.side-logo img {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: white;
+    object-fit: contain;
+}
+
+.side-logo div {
+    font-weight: bold;
+    margin-top: 6px;
+}
+
+.sidebar a {
+    color: white;
+    text-decoration: none;
+    padding: 13px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #ffffff38;
+}
+
+.sidebar a.logout {
+    margin-top: auto;
+    background: #b00045;
+    text-align: center;
+}
+
+.menu-btn {
+    display: none;
     position: fixed;
     top: 10px;
     left: 10px;
-    z-index: 1000;
-    padding: 8px 14px;
-    border: none;
-    border-radius: 8px;
-    background: #a34266;
+    z-index: 1100;
+    background: #c2185b;
     color: white;
-    font-size: 14px;
+    border: none;
+    font-size: 22px;
+    padding: 6px 13px;
+    border-radius: 8px;
     cursor: pointer;
-    box-shadow: 0 2px 8px #0003;
 }
 
+.overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0006;
+    z-index: 900;
+}
+
+.overlay.show {
+    display: block;
+}
+
+/* ---------- PRINT COUNT ---------- */
 .print-count {
     position: fixed;
     top: 10px;
     right: 10px;
-    z-index: 1000;
+    z-index: 800;
     padding: 8px 14px;
     border-radius: 8px;
     background: white;
@@ -330,11 +399,29 @@ td input.itemTotal {
     cursor: pointer;
 }
 
-/* MOBILE */
+/* TABLET / MOBILE */
+
+@media(max-width: 900px) {
+    body {
+        padding: 55px 12px 12px;
+    }
+
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .menu-btn {
+        display: block;
+    }
+}
 
 @media(max-width: 600px) {
     body {
-        padding: 50px 8px 8px;
+        padding: 55px 8px 8px;
     }
 
     .print-count {
@@ -347,11 +434,6 @@ td input.itemTotal {
     .print-count span {
         min-width: 18px;
         padding: 1px 6px;
-    }
-
-    .back-btn {
-        padding: 6px 10px;
-        font-size: 12px;
     }
 
     .bill {
@@ -413,6 +495,13 @@ td input.itemTotal {
         margin: 0;
         padding: 0;
         background: white;
+    }
+
+    .sidebar,
+    .menu-btn,
+    .overlay,
+    .print-count {
+        display: none !important;
     }
 
     .bill {
@@ -491,10 +580,6 @@ td input.itemTotal {
         display: none !important;
     }
 
-    .print-count {
-        display: none !important;
-    }
-
     button,
     .no-print {
         display: none !important;
@@ -505,9 +590,21 @@ td input.itemTotal {
 
 <body>
 
-<button class="back-btn" onclick="window.location.href='dashboard.html'">
-    ← Back
-</button>
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <div class="side-logo">
+        <img src="logo.png" alt="Logo">
+        <div>Sundari</div>
+    </div>
+
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a href="records.html">📋 Customer Records</a>
+    <a class="active" href="bill.html">🧾 Bill</a>
+    <a class="logout" href="login.html">🚪 Logout</a>
+</aside>
+
+<button class="menu-btn" onclick="toggleSidebar()">☰</button>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
 
 <div class="print-count">
     🖨️ Today's Bills: <span id="printCount">0</span>
@@ -629,9 +726,15 @@ td input.itemTotal {
 
 <script>
 
-// ====== UNGA UPI ID INGA PODUNGA ======
+// ====== UPI ======
 const UPI_ID = "gssundari02942-3@okicici";
 const SHOP_NAME = "Sundari Beauty Parlour";
+
+// ---------- SIDEBAR ----------
+function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("open");
+    document.getElementById("overlay").classList.toggle("show");
+}
 
 // SET TODAY DATE
 document.getElementById("billDate").value =
