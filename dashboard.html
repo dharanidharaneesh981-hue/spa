@@ -138,19 +138,17 @@ header h1 {
   text-align: center;
   border-radius: 12px;
   box-shadow: 0 2px 8px #0001;
-}
-
-.stat h2 {
-  color: #d63384;
-  margin: 5px;
-}
-.stat {
   cursor: pointer;
   transition: transform 0.2s;
 }
 
 .stat:hover {
   transform: translateY(-3px);
+}
+
+.stat h2 {
+  color: #d63384;
+  margin: 5px;
 }
 
 .card {
@@ -337,6 +335,7 @@ button {
   }
 }
 
+/* ---------- LOADING SCREEN (dashboard boxes-ku mattum) ---------- */
 #loadingScreen {
   display: none;
   position: fixed;
@@ -373,7 +372,6 @@ button {
   border-radius: 50%;
   object-fit: contain;
   background: white;
-  animation: none;
   position: relative;
   z-index: 1;
 }
@@ -413,7 +411,7 @@ button {
 <div class="container">
 
   <div class="dashboard" id="dashboard">
-    <div class="stat"> 
+    <div class="stat" onclick="openRecordsFiltered('')">
       <p>Total Customers</p>
       <h2 id="totalCount">0</h2>
     </div>
@@ -567,6 +565,15 @@ button {
 
 </div>
 
+<!-- LOADING SCREEN (dashboard boxes click pannina mattum varum) -->
+<div id="loadingScreen">
+  <div class="loader">
+    <img src="logo.png" alt="Logo">
+  </div>
+  <h3>Opening Customer Records ❤️</h3>
+  <p>Please wait...</p>
+</div>
+
 <script>
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbwkS10gXmHqJG5c3WTtYf-YhY4Zf6hYFeO7PFVL3LHg6A9c8JyC3Z_IqNKrD3ZIu-IV/exec";
 
@@ -612,15 +619,25 @@ function logout() {
   window.location.href = "login.html";
 }
 
+/* ---------- SIDEBAR: Customer Records (loading illa, udane open) ---------- */
 function openRecords() {
   closeSidebar();
-  document.getElementById("loadingScreen").style.display = "flex";
-
-  setTimeout(function() {
-    window.location.href = "records.html";
-  }, 2000);
+  window.location.href = "records.html";
 }
 
+/* ---------- DASHBOARD BOXES: logo loading varum ---------- */
+function openRecordsFiltered(status) {
+  closeSidebar();
+  $("loadingScreen").style.display = "flex";
+
+  setTimeout(function() {
+    window.location.href = status
+      ? "records.html?status=" + encodeURIComponent(status)
+      : "records.html";
+  }, 800);
+}
+
+/* ---------- FORM ---------- */
 function updateBalance() {
   const total = Number($("totalAmount").value) || 0;
   const advance = Number($("advance").value) || 0;
@@ -898,37 +915,7 @@ async function loadFromSheet() {
 
 loadFromSheet();
 renderRecords();
-function openRecordsFiltered(status) {
-  closeSidebar();
-  document.getElementById("loadingScreen").style.display = "flex";
-
-  setTimeout(function() {
-    window.location.href = status
-      ? "records.html?status=" + encodeURIComponent(status)
-      : "records.html";
-  }, 800);
-}
-
-[
-  ["pendingCount", "Pending"],
-  ["readyCount", "Ready"],
-  ["deliveredCount", "Delivered"]
-].forEach(function (item) {
-  const box = document.getElementById(item[0]).closest(".stat");
-  box.style.cursor = "pointer";
-  box.addEventListener("click", function () {
-    openRecordsFiltered(item[1]);
-  });
-});
 </script>
-
-<div id="loadingScreen">
-  <div class="loader">
-    <img src="logo.png" alt="Logo">
-  </div>
-  <h3>Opening Customer Records ❤️</h3>
-  <p>Please wait...</p>
-</div>
 
 </body>
 </html>
