@@ -375,7 +375,7 @@ function showRecords() {
 
   const filtered = customers.filter(c =>
     (!statusFilter || normStatus(c.dressStatus) === statusFilter.trim().toLowerCase()) &&
-    [c.name, c.phone, c.village, c.dressType].some(v =>
+    [c.name, c.phone, c.village, c.workType].some(v =>
       String(v || "").toLowerCase().includes(query)
     )
   );
