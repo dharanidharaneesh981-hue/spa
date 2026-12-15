@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -381,6 +381,196 @@ button {
     transform: rotate(360deg);
   }
 }
+/* ---------- FLOATING CALCULATOR (GLASS) ---------- */
+.calc-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1px solid #ffffffaa;
+  background: linear-gradient(135deg, #ffffff88, #ffffff33);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  color: #8e1b5e;
+  font-size: 24px;
+  box-shadow: 0 8px 22px #8e44ad44, inset 0 1px 0 #ffffffcc;
+  cursor: pointer;
+  z-index: 1150;
+}
+
+.calc {
+  display: none;
+  position: fixed;
+  top: 90px;
+  left: 20px;
+  width: 290px;
+  border-radius: 24px;
+  color: #4a1245;
+  z-index: 1200;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+
+  background:
+    linear-gradient(135deg, #ffffff99 0%, #ffffff40 45%, #ffffff22 100%),
+    linear-gradient(160deg, #d6338455, #8e44ad55);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid #ffffffb3;
+  box-shadow:
+    0 18px 45px #5b1a6a44,
+    inset 0 1px 0 #ffffffe6,
+    inset 0 -1px 0 #ffffff55;
+}
+
+/* glass shine */
+.calc::before {
+  content: "";
+  position: absolute;
+  top: -60%;
+  left: -30%;
+  width: 90%;
+  height: 120%;
+  background: linear-gradient(115deg, #ffffff66 0%, #ffffff00 55%);
+  transform: rotate(8deg);
+  pointer-events: none;
+}
+
+.calc.show {
+  display: block;
+}
+
+.calc-head,
+.calc-body {
+  position: relative;
+  z-index: 1;
+}
+
+.calc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 8px;
+  cursor: grab;
+  touch-action: none;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #6a1b5e;
+}
+
+.calc.dragging .calc-head {
+  cursor: grabbing;
+}
+
+.calc-head .grip {
+  opacity: 0.7;
+}
+
+.calc-close {
+  border: 1px solid #ffffffaa;
+  background: #ffffff66;
+  color: #8e1b5e;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.calc-body {
+  padding: 0 14px 14px;
+}
+
+.calc-screen {
+  background: #ffffff55;
+  border: 1px solid #ffffff99;
+  box-shadow: inset 0 2px 8px #8e44ad22;
+  border-radius: 14px;
+  padding: 10px 14px;
+  text-align: right;
+  margin-bottom: 12px;
+  min-height: 78px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.calc-exp {
+  font-size: 13px;
+  color: #6a1b5e;
+  opacity: 0.8;
+  min-height: 18px;
+}
+
+.calc-out {
+  font-size: 30px;
+  font-weight: bold;
+  line-height: 1.2;
+  color: #3b0f3a;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.calc-keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.calc-keys button {
+  border: 1px solid #ffffffa6;
+  border-radius: 14px;
+  padding: 13px 0;
+  font-size: 18px;
+  font-weight: bold;
+  color: #4a1245;
+  background: linear-gradient(180deg, #ffffff88, #ffffff3d);
+  box-shadow: 0 3px 8px #8e44ad22, inset 0 1px 0 #ffffffcc;
+  cursor: pointer;
+  transition: transform 0.08s, background 0.15s;
+}
+
+.calc-keys button:hover {
+  background: linear-gradient(180deg, #ffffffb0, #ffffff66);
+}
+
+.calc-keys button:active {
+  transform: scale(0.94);
+}
+
+.calc-keys .fn {
+  color: #b00055;
+  background: linear-gradient(180deg, #ffffff99, #ffd6e866);
+}
+
+.calc-keys .op {
+  color: #ffffff;
+  background: linear-gradient(180deg, #e0409599, #a0309c99);
+  border-color: #ffffff88;
+  text-shadow: 0 1px 2px #5b1a6a66;
+}
+
+.calc-keys .op:hover {
+  background: linear-gradient(180deg, #e84aa0bb, #a838a5bb);
+}
+
+.calc-keys .eq {
+  color: #5a2a00;
+  background: linear-gradient(180deg, #ffe08fcc, #ffb82e99);
+  border-color: #fff3c9;
+}
+
+.calc-keys .eq:hover {
+  background: linear-gradient(180deg, #ffe9aadd, #ffc24dbb);
+}
+
+.calc-keys .zero {
+  grid-column: span 2;
+}
 </style>
 </head>
 
@@ -478,8 +668,8 @@ button {
         </div>
 
         <div>
-          <label>Work Type</label>
-          <input id="workType" placeholder="Chudi, Blouse, Saree...">
+          <label>Dress Type</label>
+          <input id="dressType" placeholder="Chudi, Blouse, Saree...">
         </div>
 
         <div>
@@ -573,9 +763,50 @@ button {
   <h3>Opening Customer Records ❤️</h3>
   <p>Please wait...</p>
 </div>
+<!-- FLOATING CALCULATOR -->
+<button class="calc-fab" id="calcFab" onclick="toggleCalc()" aria-label="Calculator">🧮</button>
 
+<div class="calc" id="calc">
+  <div class="calc-head" id="calcHead">
+    <span><span class="grip">⠿</span> CALCULATOR</span>
+    <button class="calc-close" onclick="toggleCalc()" aria-label="Close">✕</button>
+  </div>
+
+  <div class="calc-body">
+    <div class="calc-screen">
+      <div class="calc-exp" id="calcExp"></div>
+      <div class="calc-out" id="calcOut">0</div>
+    </div>
+
+    <div class="calc-keys">
+      <button class="fn" data-k="C">C</button>
+      <button class="fn" data-k="back">⌫</button>
+      <button class="fn" data-k="%">%</button>
+      <button class="op" data-k="/">÷</button>
+
+      <button data-k="7">7</button>
+      <button data-k="8">8</button>
+      <button data-k="9">9</button>
+      <button class="op" data-k="*">×</button>
+
+      <button data-k="4">4</button>
+      <button data-k="5">5</button>
+      <button data-k="6">6</button>
+      <button class="op" data-k="-">−</button>
+
+      <button data-k="1">1</button>
+      <button data-k="2">2</button>
+      <button data-k="3">3</button>
+      <button class="op" data-k="+">+</button>
+
+      <button class="zero" data-k="0">0</button>
+      <button data-k=".">.</button>
+      <button class="eq" data-k="=">=</button>
+    </div>
+  </div>
+</div>
 <script>
- const SHEET_URL = "https://script.google.com/macros/s/AKfycbwkS10gXmHqJG5c3WTtYf-YhY4Zf6hYFeO7PFVL3LHg6A9c8JyC3Z_IqNKrD3ZIu-IV/exec";
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbwkS10gXmHqJG5c3WTtYf-YhY4Zf6hYFeO7PFVL3LHg6A9c8JyC3Z_IqNKrD3ZIu-IV/exec";
 
 function sendToSheet(payload) {
   fetch(SHEET_URL, {
@@ -675,7 +906,7 @@ $("customerForm").addEventListener("submit", function(e) {
     visitDate: $("visitDate").value,
     service: $("service").value,
     receivedDate: $("receivedDate").value,
-    workType: $("workType").value.trim(),
+    dressType: $("dressType").value.trim(),
     expectedDate: $("expectedDate").value,
     deliveryDate: $("deliveryDate").value,
     totalAmount: total,
@@ -728,7 +959,7 @@ function loadEditCustomer() {
     "visitDate",
     "service",
     "receivedDate",
-    "workType",
+    "dressType",
     "expectedDate",
     "deliveryDate",
     "totalAmount",
@@ -816,7 +1047,7 @@ function renderRecords() {
           <div class="detail">🏠 Address: ${escapeHTML(c.address)}</div>
           <div class="detail">📅 Visit: ${escapeHTML(c.visitDate)}</div>
           <div class="detail">💄 Service: ${escapeHTML(c.service)}</div>
-          <div class="detail">👗 Work: ${escapeHTML(c.workType)}</div>
+          <div class="detail">👗 Dress: ${escapeHTML(c.dressType)}</div>
           <div class="detail">📥 Received: ${escapeHTML(c.receivedDate)}</div>
           <div class="detail">📅 Expected: ${escapeHTML(c.expectedDate)}</div>
           <div class="detail">📦 Delivered: ${escapeHTML(c.deliveryDate)}</div>
@@ -915,7 +1146,211 @@ async function loadFromSheet() {
 
 loadFromSheet();
 renderRecords();
-</script>
+/* ---------- FLOATING CALCULATOR ---------- */
+var POS_KEY = "sundariCalcPos";
 
+function toggleCalc() {
+  var c = document.getElementById("calc");
+  c.classList.toggle("show");
+  if (c.classList.contains("show")) placeCalc();
+}
+
+function clampCalc(left, top) {
+  var c = document.getElementById("calc");
+  var w = c.offsetWidth || 290;
+  var h = c.offsetHeight || 420;
+  left = Math.max(0, Math.min(left, window.innerWidth - w));
+  top = Math.max(0, Math.min(top, window.innerHeight - 50));
+  return { left: left, top: top };
+}
+
+function placeCalc() {
+  var c = document.getElementById("calc");
+  var pos = null;
+
+  try { pos = JSON.parse(localStorage.getItem(POS_KEY) || "null"); } catch (e) {}
+
+  if (!pos) {
+    pos = { left: window.innerWidth - 310, top: 90 };
+  }
+
+  pos = clampCalc(pos.left, pos.top);
+  c.style.left = pos.left + "px";
+  c.style.top = pos.top + "px";
+}
+
+window.addEventListener("resize", function () {
+  var c = document.getElementById("calc");
+  if (c.classList.contains("show")) placeCalc();
+});
+
+// Drag (mouse + touch)
+(function () {
+  var c = document.getElementById("calc");
+  var head = document.getElementById("calcHead");
+  var sx, sy, ox, oy, dragging = false;
+
+  head.addEventListener("pointerdown", function (e) {
+    if (e.target.closest(".calc-close")) return;
+    dragging = true;
+    sx = e.clientX;
+    sy = e.clientY;
+    ox = c.offsetLeft;
+    oy = c.offsetTop;
+    c.classList.add("dragging");
+    head.setPointerCapture(e.pointerId);
+  });
+
+  head.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    var p = clampCalc(ox + e.clientX - sx, oy + e.clientY - sy);
+    c.style.left = p.left + "px";
+    c.style.top = p.top + "px";
+  });
+
+  function stop() {
+    if (!dragging) return;
+    dragging = false;
+    c.classList.remove("dragging");
+    try {
+      localStorage.setItem(POS_KEY, JSON.stringify({
+        left: c.offsetLeft,
+        top: c.offsetTop
+      }));
+    } catch (e) {}
+  }
+
+  head.addEventListener("pointerup", stop);
+  head.addEventListener("pointercancel", stop);
+})();
+
+// Calculator logic
+(function () {
+  var cur = "0", prev = null, op = null, fresh = false, expText = "";
+  var out = document.getElementById("calcOut");
+  var exp = document.getElementById("calcExp");
+  var sym = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+
+  function group(n) {
+    var l = n.slice(-3), rest = n.slice(0, -3);
+    if (rest) l = "," + l;
+    return rest.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + l;
+  }
+
+  function fmt(s) {
+    if (s === "Error") return s;
+    var neg = s.charAt(0) === "-";
+    if (neg) s = s.slice(1);
+    var p = s.split(".");
+    var res = group(p[0]) + (p.length > 1 ? "." + p[1] : "");
+    return (neg ? "-" : "") + res;
+  }
+
+  function calc(a, b, o) {
+    a = Number(a); b = Number(b);
+    var r;
+    if (o === "+") r = a + b;
+    else if (o === "-") r = a - b;
+    else if (o === "*") r = a * b;
+    else {
+      if (b === 0) return "Error";
+      r = a / b;
+    }
+    return String(parseFloat(r.toFixed(10)));
+  }
+
+  function show() {
+    out.textContent = fmt(cur);
+    exp.textContent = op ? fmt(prev) + " " + sym[op] : expText;
+  }
+
+  function digit(d) {
+    if (fresh || cur === "0" || cur === "Error") {
+      cur = d;
+      fresh = false;
+    } else if (cur.replace(/[-.]/g, "").length < 12) {
+      cur += d;
+    }
+    expText = "";
+  }
+
+  function dot() {
+    if (fresh || cur === "Error") { cur = "0."; fresh = false; return; }
+    if (cur.indexOf(".") < 0) cur += ".";
+  }
+
+  function operator(o) {
+    if (cur === "Error") return;
+    if (prev !== null && op && !fresh) {
+      cur = calc(prev, cur, op);
+    }
+    prev = cur;
+    op = o;
+    fresh = true;
+  }
+
+  function equals() {
+    if (op === null || prev === null) return;
+    var res = calc(prev, cur, op);
+    expText = fmt(prev) + " " + sym[op] + " " + fmt(cur) + " =";
+    cur = res;
+    prev = null;
+    op = null;
+    fresh = true;
+  }
+
+  function clearAll() {
+    cur = "0"; prev = null; op = null; fresh = false; expText = "";
+  }
+
+  function back() {
+    if (fresh || cur === "Error") return;
+    cur = cur.length > 1 ? cur.slice(0, -1) : "0";
+    if (cur === "-") cur = "0";
+  }
+
+  function percent() {
+    if (cur === "Error") return;
+    cur = String(parseFloat((Number(cur) / 100).toFixed(10)));
+  }
+
+  function press(k) {
+    if (k >= "0" && k <= "9" && k.length === 1) digit(k);
+    else if (k === ".") dot();
+    else if (k === "+" || k === "-" || k === "*" || k === "/") operator(k);
+    else if (k === "=") equals();
+    else if (k === "C") clearAll();
+    else if (k === "back") back();
+    else if (k === "%") percent();
+    show();
+  }
+
+  document.getElementById("calc").addEventListener("click", function (e) {
+    var b = e.target.closest(".calc-keys button");
+    if (b && b.dataset.k) press(b.dataset.k);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (!document.getElementById("calc").classList.contains("show")) return;
+    var tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    var k = e.key;
+    if ((k >= "0" && k <= "9" && k.length === 1) || k === "." ||
+        k === "+" || k === "-" || k === "*" || k === "/" || k === "%") {
+      press(k);
+    } else if (k === "Enter" || k === "=") {
+      e.preventDefault();
+      press("=");
+    } else if (k === "Backspace") {
+      press("back");
+    } else if (k === "Escape") {
+      press("C");
+    }
+  });
+
+  show();
+})();
+</script>
 </body>
-</html>
