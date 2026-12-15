@@ -675,7 +675,7 @@ $("customerForm").addEventListener("submit", function(e) {
     visitDate: $("visitDate").value,
     service: $("service").value,
     receivedDate: $("receivedDate").value,
-    dressType: $("dressType").value.trim(),
+    workType: $("workType").value.trim(),
     expectedDate: $("expectedDate").value,
     deliveryDate: $("deliveryDate").value,
     totalAmount: total,
@@ -728,7 +728,7 @@ function loadEditCustomer() {
     "visitDate",
     "service",
     "receivedDate",
-    "dressType",
+    "workType",
     "expectedDate",
     "deliveryDate",
     "totalAmount",
@@ -816,7 +816,7 @@ function renderRecords() {
           <div class="detail">🏠 Address: ${escapeHTML(c.address)}</div>
           <div class="detail">📅 Visit: ${escapeHTML(c.visitDate)}</div>
           <div class="detail">💄 Service: ${escapeHTML(c.service)}</div>
-          <div class="detail">👗 Dress: ${escapeHTML(c.dressType)}</div>
+          <div class="detail">👗 Work: ${escapeHTML(c.workType)}</div>
           <div class="detail">📥 Received: ${escapeHTML(c.receivedDate)}</div>
           <div class="detail">📅 Expected: ${escapeHTML(c.expectedDate)}</div>
           <div class="detail">📦 Delivered: ${escapeHTML(c.deliveryDate)}</div>
