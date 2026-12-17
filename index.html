@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -6,62 +5,192 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <style>
+    * { box-sizing: border-box; }
+
     body {
-      background: #fce4ec;
-      font-family: Arial;
+      font-family: Arial, sans-serif;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
       margin: 0;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 45%, #fbc2eb 100%);
+      position: relative;
     }
 
-    
-.login {
-  background: linear-gradient(135deg, #ff9a9e, #fad0c4, #fbc2eb );
+    /* 3D stage */
+    .scene {
+      perspective: 1000px;
+      z-index: 1;
+    }
 
-  padding: 30px;
-  border-radius: 22px;
-  text-align: center;
-  width: 280px;
-  box-shadow: 0 8px 25px rgba(180, 80, 150, 0.35);
-  border: 2px solid white;
-  transition: 0.3s ease;
-}
+    /* Glass card */
+    .login {
+      position: relative;
+      width: 300px;
+      padding: 32px 28px;
+      border-radius: 26px;
+      text-align: center;
+      transform-style: preserve-3d;
 
-.login:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 30px rgba(150, 70, 180, 0.4);
-}
+      background: linear-gradient(135deg,
+                  rgba(255, 255, 255, 0.45),
+                  rgba(255, 255, 255, 0.12));
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        0 25px 45px rgba(136, 14, 79, 0.35),          /* depth */
+        0 8px 16px rgba(136, 14, 79, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),       /* top glass edge */
+        inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+        inset 0 0 30px rgba(255, 255, 255, 0.18);     /* inner glow */
+    }
+
+    /* Glossy shine across the glass */
+    .login::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(115deg,
+                  rgba(255, 255, 255, 0.55) 0%,
+                  rgba(255, 255, 255, 0.08) 35%,
+                  transparent 55%);
+      pointer-events: none;
+    }
+
+    .login > * { position: relative; }
 
     .logo {
-      width: 120px;
-      height: 120px;
+      width: 110px;
+      height: 110px;
       object-fit: contain;
       border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 14px 24px rgba(136, 14, 79, 0.35),
+                  inset 0 2px 6px rgba(255, 255, 255, 0.8);
+      transform: translateZ(60px);
+    }
+
+    h2 {
+      color: #ad1457;
+      margin: 14px 0 4px;
+      text-shadow: 0 2px 4px rgba(255, 255, 255, 0.7);
+      transform: translateZ(35px);
+    }
+
+    h3 {
+      color: #c2185b;
+      margin: 0 0 8px;
+      transform: translateZ(30px);
     }
 
     input, button {
       width: 100%;
-      padding: 12px;
+      padding: 12px 14px;
       margin: 10px 0;
-      box-sizing: border-box;
-      border-radius: 8px;
+      border-radius: 12px;
+      font-size: 15px;
+      transform: translateZ(25px);
     }
 
     input {
-      border: 1px solid #ddd;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.35);
+      color: #4a0f2b;
+      outline: none;
+      box-shadow: inset 0 3px 8px rgba(136, 14, 79, 0.18),
+                  0 1px 0 rgba(255, 255, 255, 0.7);
+      transition: background 0.2s, box-shadow 0.2s;
     }
 
+    input::placeholder { color: rgba(136, 14, 79, 0.65); }
+
+    input:hover {
+      /* glass: light top shine fading into a soft pink tint */
+      background: linear-gradient(180deg,
+                  rgba(255, 255, 255, 0.65) 0%,
+                  rgba(255, 255, 255, 0.25) 45%,
+                  rgba(244, 143, 177, 0.5) 100%);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border-color: rgba(255, 255, 255, 0.95);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1),            /* top glass edge */
+                  inset 0 -10px 16px rgba(216, 27, 96, 0.2),        /* pink glow at bottom */
+                  inset 0 3px 8px rgba(136, 14, 79, 0.12),
+                  0 8px 16px rgba(216, 27, 96, 0.3),                /* lift */
+                  0 0 0 2px rgba(255, 255, 255, 0.55);
+    }
+
+    input:focus {
+      background: rgba(255, 255, 255, 0.6);
+      box-shadow: inset 0 3px 8px rgba(136, 14, 79, 0.18),
+                  0 0 0 3px rgba(216, 27, 96, 0.35);
+    }
+
+    /* Wrong input turns red (beats hover and focus) */
+    input.error,
+    input.error:hover,
+    input.error:focus {
+      background: rgba(255, 138, 128, 0.6);
+      border-color: #e53935;
+      color: #7f0000;
+      box-shadow: inset 0 3px 8px rgba(183, 28, 28, 0.3),
+                  0 0 0 3px rgba(229, 57, 53, 0.45);
+    }
+
+    /* 3D glossy button */
     button {
-      background: #d81b60;
-      color: white;
+      position: relative;
+      overflow: hidden;
       border: none;
       cursor: pointer;
+      color: #fff;
+      font-weight: bold;
+      letter-spacing: 0.3px;
+      background: linear-gradient(180deg, #ec407a 0%, #d81b60 50%, #ad1457 100%);
+      box-shadow: 0 8px 0 #880e4f,
+                  0 14px 20px rgba(136, 14, 79, 0.45),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      transition: transform 0.12s, box-shadow 0.12s;
     }
 
-    h2 {
-      color: #c2185b;
+    button::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0));
+      pointer-events: none;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateZ(25px) translateY(-2px);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateZ(25px) translateY(6px);
+      box-shadow: 0 2px 0 #880e4f,
+                  0 6px 10px rgba(136, 14, 79, 0.4),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    button:disabled { opacity: 0.7; cursor: wait; }
+
+    button:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+    }
+
+    #message {
+      min-height: 20px;
+      margin: 6px 0 0;
+      font-weight: bold;
+      transform: translateZ(20px);
     }
 
     /* Loading Screen */
@@ -69,7 +198,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: #fce4ec;
+      background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 45%, #fbc2eb 100%);
       z-index: 99999;
       justify-content: center;
       align-items: center;
@@ -77,17 +206,23 @@
     }
 
     .logo-loader {
-      width: 90px;
-      height: 90px;
+      width: 100px;
+      height: 100px;
       position: relative;
       display: flex;
       justify-content: center;
       align-items: center;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 14px 28px rgba(136, 14, 79, 0.35),
+                  inset 0 2px 6px rgba(255, 255, 255, 0.8);
     }
 
     .logo-loader img {
-      width: 60px;
-      height: 60px;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
       object-fit: contain;
     }
@@ -96,43 +231,46 @@
       content: "";
       position: absolute;
       inset: 0;
-      border: 4px solid #f8bbd0;
+      border: 4px solid rgba(255, 255, 255, 0.6);
       border-top: 4px solid #d81b60;
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
 
     @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
+      to { transform: rotate(360deg); }
     }
 
     #loadingScreen p {
-      color: #c2185b;
+      color: #ad1457;
       font-weight: bold;
+      text-align: center;
+      padding: 0 16px;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7);
     }
+
   </style>
 </head>
 
 <body>
 
-<div class="login">
+<div class="scene" id="scene">
+  <div class="login" id="card">
 
-  <img src="logo.png" class="logo" alt="Sundari Logo">
+    <img src="logo.png" class="logo" alt="Sundari Logo">
 
-  <h2>Sundari Beauty Parlour</h2>
-  <h3>Login</h3>
+    <h2>Sundari Beauty Parlour</h2>
+    <h3>Login</h3>
 
-  <input id="username" placeholder="Username">
+    <input id="username" placeholder="Username">
 
-  <input id="password" type="password"
-         placeholder="Password">
+    <input id="password" type="password" placeholder="Password">
 
-  <button onclick="login()">Login</button>
+    <button onclick="login()">Login</button>
 
-  <p id="message"></p>
+    <p id="message"></p>
 
+  </div>
 </div>
 
 <!-- Loading Animation -->
@@ -145,12 +283,68 @@
 </div>
 
 <script>
+// ---------- SHA-256 hashing algorithm ----------
+function sha256(message) {
+  var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+
+  var bytes = Array.from(new TextEncoder().encode(message));
+  var bitLen = bytes.length * 8;
+  bytes.push(0x80);
+  while (bytes.length % 64 !== 56) bytes.push(0);
+  var hi = Math.floor(bitLen / 0x100000000), lo = bitLen >>> 0, i;
+  for (i = 3; i >= 0; i--) bytes.push((hi >>> (i * 8)) & 0xff);
+  for (i = 3; i >= 0; i--) bytes.push((lo >>> (i * 8)) & 0xff);
+
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+  for (var off = 0; off < bytes.length; off += 64) {
+    var w = new Array(64), t;
+    for (t = 0; t < 16; t++) {
+      w[t] = (bytes[off + 4*t] << 24) | (bytes[off + 4*t + 1] << 16) |
+             (bytes[off + 4*t + 2] << 8) | bytes[off + 4*t + 3];
+    }
+    for (t = 16; t < 64; t++) {
+      var s0 = rotr(w[t-15], 7) ^ rotr(w[t-15], 18) ^ (w[t-15] >>> 3);
+      var s1 = rotr(w[t-2], 17) ^ rotr(w[t-2], 19) ^ (w[t-2] >>> 10);
+      w[t] = (w[t-16] + s0 + w[t-7] + s1) | 0;
+    }
+    var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (t = 0; t < 64; t++) {
+      var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      var ch = (e & f) ^ (~e & g);
+      var t1 = (h + S1 + ch + K[t] + w[t]) | 0;
+      var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      var maj = (a & b) ^ (a & c) ^ (b & c);
+      var t2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0;
+      d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+    H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+  }
+  return H.map(function (x) { return ("00000000" + (x >>> 0).toString(16)).slice(-8); }).join("");
+}
+
+// ---------- Stored credentials (hashed, no plain text) ----------
+var SALT = "sundari@2026#salt";
+var USER_HASH = "9f6848c7166ef68f6cc4619e7cebc2708cfcc2c7726d1b9dedef750d78ddda23";
+var PASS_HASH = "238382dfe2bc8064375510c6445900708eb2dbcf3aa4d8bfd84e5f0de4d0aef8";
+
+function hashValue(value) {
+  return sha256(SALT + value);
+}
+
+// ---------- Login ----------
 function login() {
   let user = document.getElementById("username").value;
   let pass = document.getElementById("password").value;
   let message = document.getElementById("message");
 
-  if (user === "Sundari" && pass === "54321") {
+  let userWrong = hashValue(user) !== USER_HASH;
+  let passWrong = hashValue(pass) !== PASS_HASH;
+
+  if (!userWrong && !passWrong) {
 
     document.getElementById("loadingScreen").style.display = "flex";
 
@@ -161,10 +355,28 @@ function login() {
     }, 2000);
 
   } else {
-    message.innerText = "Wrong username or password!";
-    message.style.color = "red";
+    document.getElementById("username").classList.toggle("error", userWrong);
+    document.getElementById("password").classList.toggle("error", passWrong);
+
+    if (userWrong && passWrong) {
+      message.innerText = "Wrong username and password!";
+    } else if (userWrong) {
+      message.innerText = "Wrong username!";
+    } else {
+      message.innerText = "Wrong password!";
+    }
+    message.style.color = "#c62828";
   }
 }
+
+// Red goes away as soon as the person starts typing again
+["username", "password"].forEach(function (id) {
+  document.getElementById(id).addEventListener("input", function () {
+    this.classList.remove("error");
+    document.getElementById("message").innerText = "";
+  });
+});
+
 </script>
 
 </body>
